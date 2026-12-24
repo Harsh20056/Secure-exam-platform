@@ -1,23 +1,30 @@
-# SAMADHAN X — Secure & Intelligent Examination Platform
+# 🛡️ SAMADHAN X: Secure Online Examination Platform
 
-> A next-generation, AI-powered online examination ecosystem built for fairness, security, and real-time oversight. Built for a Hackathon.
+> 🏆 **Top 100 teams across India**, selected for Round 2 of [FAR AWAY 2026](https://faraway.zuup.dev/), India's international youth hackathon, organised by Zuup
 
-**🌐 Live Application URL:** [https://zup-examination.vercel.app](https://zup-examination.vercel.app)
+An online exam platform with AI proctoring, live invigilator alerts and a secure desktop browser.
 
----
+### [🚀 View the live site](https://zup-examination.vercel.app)
 
-## Overview
-
-**SAMADHAN X** is a full-stack examination platform that combines a React web application, a Node.js/Socket.IO backend, and a custom Electron-based secure browser to deliver a tamper-resistant, AI-proctored exam experience.
-
-The platform serves three roles — **Students**, **Invigilators**, and **Admins** — each with a dedicated dashboard and access controls enforced via Firebase Authentication and Firestore.
+> The live site currently runs without its backend, so face verification, invigilator alerts and paper broadcast only work when you [run it locally](#-run-it-locally).
 
 ---
 
-## Demo Credentials & Presentation
+## 💡 The idea
 
-### 🔑 Demo Credentials
-You can log in to the different roles on the login page using the following credentials, or use the quick-login preset buttons on the UI:
+Online exams are easy to cheat in and hard to supervise. SAMADHAN X checks who is taking the exam, watches for suspicious behaviour while it runs, and tells the invigilator straight away.
+
+It has three parts that work together:
+
+| Part | What it does |
+| :--- | :--- |
+| **Web app** | Student exam, invigilator dashboard and admin panel |
+| **Backend** | Holds exam data and sends live updates with Socket.IO |
+| **Secure browser** | Electron desktop app that locks the screen during an exam |
+
+## 🔑 Demo accounts
+
+Use the quick-login buttons on the login page, or sign in with:
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
@@ -25,257 +32,132 @@ You can log in to the different roles on the login page using the following cred
 | **Invigilator** | `invigilator@demo.com` | `Password@123` |
 | **Admin** | `admin@demo.com` | `Password@123` |
 
+## ✨ Features
 
+### Before the exam
+- **Face verification** compares the student with a reference photo taken by the invigilator (face-api.js)
+- **Multiple display check** in browsers that support it
+- **360° room scan** step, where the student shows their surroundings on camera
 
-## Architecture
+### During the exam
+- **Object check** unlocks the exam once the student shows an item such as a notebook on camera
+- **Attention tracking** detects when a student looks away, turns their head or leaves the frame (MediaPipe). The first time is a warning and the second ends the exam.
+- **Multiple face detection** ends the exam if someone else appears on camera
+- **Full-screen enforcement** ends the exam if the student leaves full screen
+- **Live alerts** send each of these incidents to the invigilator
 
-```
-zup_examination/
-├── Project/
-│   ├── Website/
-│   │   ├── frontend/        # React + TypeScript + Vite web app
-│   │   └── backend/         # Express + Socket.IO API server
-│   └── browser/             # Electron secure exam browser
-```
+### For invigilators
+- Live student list with verification and completion status
+- Reference face capture for each student
+- Question paper broadcast to connected students as a PDF, with delivery tracking
 
-The three components work together:
+### For students
+- Exam dashboard with a sample 3D seat map (Three.js)
+- Help chatbot with preset answers to common exam questions
+- Light and dark themes
 
-- The **frontend** hosts the student exam interface, invigilator dashboard, and admin panel.
-- The **backend** manages student records and broadcasts real-time events (seat assignments, cheating alerts) via Socket.IO.
-- The **Electron browser** locks a student's desktop into kiosk mode during the exam and reports violations to the backend.
+### Secure browser
+- Full-screen kiosk mode that stays on top of other windows
+- Detects copy, paste and Escape shortcuts, and switching to another window
 
----
-
-## Features
-
-### AI-Powered Proctoring
-- **Face Recognition** — Uses `face-api.js` (TinyFaceDetector + FaceRecognitionNet) to verify student identity before the exam begins by comparing against a reference face captured by the invigilator.
-- **Live Face Detection** — Continuous face tracking during the exam via MediaPipe Tasks Vision.
-- **360° Environment Scan** — Students are required to pan their webcam around the room before starting.
-
-### Cheating Detection & Alerts
-- **Tab Switch / Window Blur Detection** — Any attempt to leave the exam tab is flagged and a real-time alert is sent to the invigilator.
-- **Alt+Tab, Copy/Paste, Escape Blocking** — Globally intercepted via Electron's `globalShortcut` API during exam lockdown.
-- **Multi-Monitor Detection** — Uses the Window Placement API to block students with external displays connected.
-- **Identity Mismatch Alerts** — If face verification fails, an incident is immediately posted to the backend.
-
-### Secure Browser (Electron)
-- Kiosk mode lockdown (`setKiosk(true)`) prevents window resizing, task switching, and closing.
-- Always-on-top enforcement to prevent other applications from overlaying the exam.
-- Automatic camera/microphone permission granting for seamless proctoring setup.
-- Visual toolbar changes to red during exam lockdown as a clear indicator.
-
-### Real-Time Invigilator Dashboard
-- Live seat map with 3D visualization (Three.js).
-- Student attendance and status updates pushed via Socket.IO.
-- Instant cheating attempt alerts with student name, roll number, and violation description.
-- Camera capture modal to register student reference faces for identity verification.
-
-### Role-Based Access Control
-- **Student** — Access to their exam dashboard, proctoring setup, and exam interface.
-- **Invigilator** — Monitor students, manage seat assignments, view live alerts.
-- **Admin** — Full platform administration.
-- Authentication via Firebase Auth; roles stored in Firestore.
-
-### UI/UX
-- Dark/Light theme toggle.
-- Smooth animations via Framer Motion.
-- Fully responsive layout built with Tailwind CSS.
-
----
-
-## Tech Stack
+## 🛠️ Tech stack
 
 | Layer | Technology |
-|---|---|
+| :--- | :--- |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, Framer Motion |
-| 3D Visualization | Three.js |
-| AI / Face Detection | face-api.js, MediaPipe Tasks Vision |
-| Auth & Database | Firebase Auth, Firestore |
+| AI proctoring | face-api.js, MediaPipe Tasks Vision |
+| 3D | Three.js |
+| Login and roles | Firebase Authentication, Firestore |
 | Backend | Node.js, Express 5, Socket.IO |
-| Secure Browser | Electron, electron-builder |
-| Real-time | Socket.IO (WebSockets) |
+| Secure browser | Electron, electron-builder |
 
----
+## 📁 Project structure
 
-## Getting Started
+```
+└── Project/
+    ├── Website/
+    │   ├── frontend/     React web app
+    │   └── backend/      Express and Socket.IO server
+    └── browser/          Electron secure browser
+```
 
-### Prerequisites
+## 🏁 Run it locally
 
-- Node.js 18+
-- A Firebase project with **Authentication** (Email/Password) and **Firestore** enabled.
+You need Node.js 20.19+ or 22.12+, and a [Firebase](https://console.firebase.google.com) project.
 
----
+### 1. Set up Firebase
 
-### 1. Backend Setup
+1. Turn on **Email/Password** sign-in under Authentication.
+2. Create a **Firestore** database.
+3. Create accounts from the sign-up page. The app saves each user's chosen role in Firestore.
+
+### 2. Start the backend
 
 ```bash
-cd Project/Website/backend
+git clone https://github.com/Harsh20056/Secure-exam-platform.git
+cd Secure-exam-platform/Project/Website/backend
 npm install
-```
-
-Create a `.env` file (see `.env.example`):
-
-```env
-PORT=5000
-```
-
-Start the server:
-
-```bash
-# Development (with auto-reload)
 npm run dev
-
-# Production
-npm start
 ```
 
-The backend runs on `http://localhost:5000` by default.
+It runs on `http://localhost:5000`. To use another port, set `PORT` in a `.env` file.
 
----
+### 3. Start the web app
 
-### 2. Frontend Setup
+In a new terminal, from the main project folder:
 
 ```bash
 cd Project/Website/frontend
 npm install
 ```
 
-Create a `.env` file (see `.env.example`) and fill in your Firebase project credentials:
-
-```env
-VITE_API_KEY=your_firebase_api_key
-VITE_AUTH_DOMAIN=your_project.firebaseapp.com
-VITE_PROJECT_ID=your_project_id
-VITE_STORAGE_BUCKET=your_project.appspot.com
-VITE_MESSAGING_SENDER_ID=your_sender_id
-VITE_APP_ID=your_app_id
-VITE_BACKEND_URL=http://localhost:5000
-```
-
-Start the dev server:
+Copy `.env.example` to `.env`, then fill in your Firebase values and set `VITE_BACKEND_URL=http://localhost:5000`.
 
 ```bash
 npm run dev
 ```
 
-Build for production:
+Open `http://localhost:5173`. Before a student can pass face verification, an invigilator needs to add them and capture their reference photo.
 
-```bash
-npm run build
-```
+### 4. Start the secure browser (optional)
 
----
-
-### 3. Secure Browser Setup (Electron)
+In a new terminal, from the main project folder:
 
 ```bash
 cd Project/browser
 npm install
-```
-
-Run in development:
-
-```bash
 npm start
 ```
 
-Build a distributable (Windows):
+> **Note:** the secure browser sends its alerts to port `3000`, but the backend uses `5000` by default. Change the address in `Project/browser/main.js` to match your backend.
 
-```bash
-npm run dist
-```
+To build a Windows installer, run `npm run dist`.
 
-This produces an NSIS installer and a portable `.exe` in the `dist/` folder.
+## 🔌 Main API endpoints
 
-> **Note:** The Electron browser connects to the backend at `http://127.0.0.1:3000`. Update the URL in `main.js` if your backend runs on a different port.
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/students` | List students |
+| `POST` | `/api/students` | Add a student |
+| `PUT` | `/api/students/:id` | Update a student |
+| `POST` | `/api/cheat` | Report an incident |
+| `POST` | `/api/publish-exam-paper` | Send the question paper to students |
+| `POST` | `/api/submit-exam` | Submit an exam |
 
----
+## 📌 Current limitations
 
-## Firebase Setup
+This is a hackathon prototype, not ready for real exams:
 
-1. Create a project at [console.firebase.google.com](https://console.firebase.google.com).
-2. Enable **Email/Password** sign-in under Authentication.
-3. Create a **Firestore** database. For each user, create a document at `users/{uid}` with a `role` field set to `"student"`, `"invigilator"`, or `"admin"`.
-4. Copy your Firebase config values into the frontend `.env` file.
+- Exam data is kept in memory, so it resets when the backend restarts.
+- The backend API does not check who is calling it yet.
+- Users choose their own role when they sign in, so roles are not a real security barrier.
+- Parts of the admin panel use sample data.
+- The room scan is a guided step. It is not analysed automatically.
 
----
+## 👥 Team
 
-## Environment Variables Reference
+Built as a team project for FAR AWAY 2026. See everyone who [contributed](https://github.com/Harsh20056/Secure-exam-platform/graphs/contributors).
 
-### Backend (`Project/Website/backend/.env`)
+## 📄 License
 
-| Variable | Default | Description |
-|---|---|---|
-| `PORT` | `5000` | Port for the Express server |
-
-### Frontend (`Project/Website/frontend/.env`)
-
-| Variable | Description |
-|---|---|
-| `VITE_API_KEY` | Firebase API key |
-| `VITE_AUTH_DOMAIN` | Firebase auth domain |
-| `VITE_PROJECT_ID` | Firebase project ID |
-| `VITE_STORAGE_BUCKET` | Firebase storage bucket |
-| `VITE_MESSAGING_SENDER_ID` | Firebase messaging sender ID |
-| `VITE_APP_ID` | Firebase app ID |
-| `VITE_BACKEND_URL` | URL of the Express backend |
-
----
-## Demo Ids
-Student Login : 
-Mail :- student@demo.com & Password :- Password@123
-Invigilator : 
-Mail :- invigilator@demo.com & Password :- Password@123
-Admin Login:
-Mail :- admin@demo.com & Password :- Password@123
-
-## API Reference
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/students` | Get all registered students |
-| `POST` | `/api/students` | Register a new student `{ name, roll, seat }` |
-| `PUT` | `/api/students/:id/status` | Update student status `{ status }` |
-| `PUT` | `/api/students/:id` | Update any student fields |
-| `POST` | `/api/cheat` | Report a cheating event `{ name, message }` |
-
-### Socket.IO Events
-
-| Event | Direction | Payload |
-|---|---|---|
-| `student_added` | Server → Client | New student object |
-| `student_updated` | Server → Client | Updated student object |
-| `cheating_attempt` | Server → Client | `{ id, roll, name, message, timestamp }` |
-
----
-
-## Project Structure (Frontend)
-
-```
-src/
-├── components/
-│   ├── CameraCaptureModal.tsx   # Invigilator face capture
-│   ├── Card.tsx                 # Reusable card component
-│   ├── ProctoringSetup.tsx      # 4-step proctoring wizard
-│   └── SeatMap3D.tsx            # Three.js seat visualization
-├── config/
-│   └── firebase.ts              # Firebase initialization
-├── contexts/
-│   ├── AuthContext.tsx          # Auth state & role management
-│   └── ThemeContext.tsx         # Dark/light theme
-├── pages/
-│   ├── AdminDashboard.tsx
-│   ├── InvigilatorDashboard.tsx
-│   ├── LandingPage.tsx
-│   ├── Login.tsx
-│   └── StudentDashboard.tsx
-└── layouts/
-    └── Layout.tsx
-```
-
----
-
-## License
-
-This project was built as a Hackathon submission. All rights reserved by the respective authors.
+All rights reserved by the respective authors.
